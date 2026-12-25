@@ -1,55 +1,155 @@
+
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8">
+<html lang="en">
+<head>
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Koala &amp; Co. · Ki-27</title>
 <link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=VT323&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
-</head><body>
+
+<!-- Koala & Co. Banner Thumbnail Styling -->
+<style>
+.logo {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    text-decoration: none;
+}
+.logo-thumbnail {
+    width: 42px;
+    height: 42px;
+    object-fit: cover;
+    border-radius: 10px;
+    flex-shrink: 0;
+    border: 2px solid var(--accent, #d98b9b);
+}
+/* Mobile responsiveness */
+@media (max-width: 600px) {
+    .logo-thumbnail {
+        width: 34px;
+        height: 34px;
+    }
+
+    .logo {
+        gap: 7px;
+    }
+}
+</style>
+</head>
+<body>
 <header class="nav">
- <a href="#play" class="logo" aria-label="Return to the Koala & Co. welcome screen"><span class="mascot">🐨</span> <span id="brandName">Koala &amp; Co.</span></a>
- <nav id="tabs"><a href="#play">Play</a><a href="#how">How to Play</a><a href="#archive">Archive</a><a href="#faq">FAQ</a></nav>
- <span class="ctl"><select id="th"><option value="device">Device theme</option><option value="light">Light</option><option value="dark">Dark</option></select> <button id="sn" class="ic">🔊</button></span>
+ <a href="#play" class="logo" aria-label="Return to the Koala & Co. welcome screen">
+    <img
+        src="Ki_Thumbnail.jpeg"
+        alt="Koala & Co. Thumbnail"
+        class="logo-thumbnail"
+    >
+    <span id="brandName">Koala &amp; Co. Ki-27</span>
+ </a>
+ <nav id="tabs">
+    <a href="#play">Play</a>
+    <a href="#how">How to Play</a>
+    <a href="#archive">Archive</a>
+    <a href="#faq">FAQ</a>
+ </nav>
+ <span class="ctl">
+    <select id="th">
+        <option value="device">Device theme</option>
+        <option value="light">Light</option>
+        <option value="dark">Dark</option>
+    </select>
+    <button id="sn" class="ic">🔊</button>
+ </span>
 </header>
 <main>
-<section id="play" class="page"><div id="app"></div></section>
+<section id="play" class="page">
+    <div id="app"></div>
+</section>
 
 <!-- ============ PAGES: edit the text freely ============ -->
+
 <section id="how" class="page" hidden>
  <h1>How to Play</h1>
  <p>A little word game, a little challenge, and a little something to keep. Play through all six rounds to uncover your daily Koala Keepsake.</p>
- <div class="card"><h2>1 · Word Bridge</h2><p>Find one word that connects two clues.</p></div>
- <div class="card"><h2>2 · Closest Word</h2><p>One clue. Find a word closest in meaning.</p></div>
- <div class="card"><h2>3 · Letter Trail</h2><p>Change exactly one letter at a time. Every step must be a real word.</p></div>
- <div class="card"><h2>4 &amp; 5 · About Us</h2><p>Answer two little multiple-choice questions.</p></div>
- <div class="card"><h2>6 · The Scramble</h2><p>Unscramble the letters to reveal the hidden word.</p></div>
- <div class="card"><h2>The Koala Keepsake</h2><p>Every round brings you one step closer to a little surprise. Collect all six leaves to reveal a special message waiting just for you.</p></div>
- <div class="card"><h2>Points</h2><p>Every word connection earns you points, with up to 1,000 for a round. Wrong guesses take away 50 points, so choose your words wisely!</p>
-                                  <p>In Letter Trail, the goal is to reach the target word using the shortest valid path. The shorter your path, the better your score.</p></div>
+ <div class="card">
+    <h2>1 · Word Bridge</h2>
+    <p>Find one word that connects two clues.</p>
+ </div>
+ <div class="card">
+    <h2>2 · Closest Word</h2>
+    <p>One clue. Find a word closest in meaning.</p>
+ </div>
+ <div class="card">
+    <h2>3 · Letter Trail</h2>
+    <p>Change exactly one letter at a time. Every step must be a real word.</p>
+ </div>
+ <div class="card">
+    <h2>4 &amp; 5 · About Us</h2>
+    <p>Answer two little multiple-choice questions.</p>
+ </div>
+ <div class="card">
+    <h2>6 · The Scramble</h2>
+    <p>Unscramble the letters to reveal the hidden word.</p>
+ </div>
+ <div class="card">
+    <h2>The Koala Keepsake</h2>
+    <p>Every round brings you one step closer to a little surprise. Collect all six leaves to reveal a special message waiting just for you.</p>
+ </div>
+ <div class="card">
+    <h2>Points</h2>
+    <p>Every word connection earns you points, with up to 1,000 for a round. Wrong guesses take away 50 points, so choose your words wisely!</p>
+    <p>In Letter Trail, the goal is to reach the target word using the shortest valid path. The shorter your path, the better your score.</p>
+ </div>
 </section>
 <section id="archive" class="page" hidden></section>
 <section id="faq" class="page" hidden>
  <h1>FAQ</h1>
- <details><summary>What is Koala &amp; Co.?</summary><p>Koala & Co. is a little daily word game created just for my special person. It features a new set of puzzles every day throughout December 2026, with a few personal surprises along the way.</p></details>
- <details><summary>Is my progress saved?</summary><p>Yes! Your scores and progress are saved automatically on your device, so you can close the game and pick up where you left off. Just keep in mind that clearing your browser data will erase your saved progress.</p></details>
- <details><summary>Can I play past days?</summary><p>Of course! Head over to the Archive to revisit any day from December 1 up to the current date.</p></details>
- <details><summary>How is it scored?</summary><p>Word rounds are worth up to 1,000 points. Incorrect guesses cost 50 points. Bridge answers are scored by their connection to the clue or clues.</p></details>
- <details><summary>What are the 🐨 tokens for?</summary><p>Each completed round earns a leaf. Collect all six to reveal the day's Koala Keepsake.</p></details>
+ <details>
+    <summary>What is Koala &amp; Co.?</summary>
+    <p>Koala &amp; Co. is a little daily word game created just for my special person. It features a new set of puzzles every day throughout December 2026, with a few personal surprises along the way.</p>
+ </details>
+ <details>
+    <summary>Is my progress saved?</summary>
+    <p>Yes! Your scores and progress are saved automatically on your device, so you can close the game and pick up where you left off. Just keep in mind that clearing your browser data will erase your saved progress.</p>
+ </details>
+ <details>
+    <summary>Can I play past days?</summary>
+    <p>Of course! Head over to the Archive to revisit any day from December 1 up to the current date.</p>
+ </details>
+ <details>
+    <summary>How is it scored?</summary>
+    <p>Word rounds are worth up to 1,000 points. Incorrect guesses cost 50 points. Bridge answers are scored by their connection to the clue or clues.</p>
+ </details>
+ <details>
+    <summary>What are the 🐨 tokens for?</summary>
+    <p>Each completed round earns a leaf. Collect all six to reveal the day's Koala Keepsake.</p>
+ </details>
 </section>
 <section id="privacy" class="page" hidden>
+
  <h1>Privacy Policy</h1>
- <p>Koala & Co. has no accounts, no ads, no analytics and no cookies.</p>
+ <p>Koala &amp; Co. has no accounts, no ads, no analytics and no cookies.</p>
  <p>Your progress, scores and settings are saved in your browser. Semantic word scoring runs on your device after the free model downloads. If a word is missing from the built-in dictionary, its spelling is checked using the free dictionaryapi.dev service.</p>
  <p>Fonts are loaded from Google Fonts. You can clear your saved data any time through your browser settings.</p>
 </section>
 <section id="contact" class="page" hidden>
  <h1>Contact</h1>
- <p>Found a bug or have an idea? Write to <a id="mail" href="mailto:naveenmenon.connect@gmail.com">email</a>.</p>
+ <p>Found a bug or have an idea? Write to
+    <a id="mail" href="mailto:naveenmenon.connect@gmail.com">email</a>.
+ </p>
+
 </section>
 </main>
-<footer><a href="#faq">FAQ</a> · <a href="#privacy">Privacy Policy</a> · <a href="#contact">Contact</a><p id="footerCopy">So am I Koala-fied to be yours, Ki💗?</p></footer>
+<footer>
+    <a href="#faq">FAQ</a> ·
+    <a href="#privacy">Privacy Policy</a> ·
+    <a href="#contact">Contact</a>
+    <p id="footerCopy">So am I Koala-fied to be yours, Ki💗?</p>
+</footer>
 <canvas id="cf"></canvas>
-
 <script>
+
 /* ================= EDIT YOUR CONTENT HERE =================
    DAILY PUZZLES:
    Add a date inside CONFIG.days using YYYY-MM-DD.
