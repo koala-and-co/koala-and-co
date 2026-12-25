@@ -527,6 +527,11 @@ function render(){
     const keepsake=(L.keepsakes&&L.keepsakes[day])||L.final;
 
     h=topbar()+`<div class="card keepsake-card">
+      <div class="keepsake-celebration" aria-hidden="true">
+        <span>♥</span><span>♡</span><span>✦</span><span>🌸</span>
+        <span>♥</span><span>🍃</span><span>♡</span><span>✧</span>
+        <span>🌷</span><span>♥</span><span>✦</span><span>♡</span>
+      </div>
       <p class=mu>All Six Leaves Collected, ${L.name}!</p>
       <p class=big>${S.score}</p>
 

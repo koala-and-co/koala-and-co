@@ -428,3 +428,80 @@ button:disabled{opacity:.65;cursor:wait;transform:none}
 @keyframes petal-drift{0%{transform:translate3d(0,18px,0) rotate(-25deg) scale(.75);opacity:0}15%{opacity:.62}50%{transform:translate3d(18px,-32px,0) rotate(20deg) scale(1);opacity:.52}85%{opacity:.3}100%{transform:translate3d(-12px,-90px,0) rotate(55deg) scale(.8);opacity:0}}
 @media(max-width:620px){.birthday-float{inset:116px 0 0}.birthday-float span{font-size:calc(var(--s)*.8)}.birthday-banner{gap:7px;padding:8px}.birthday-banner strong{font-size:20px}}
 @media(prefers-reduced-motion:reduce){.birthday-banner span,.birthday-float span{animation:none!important;opacity:.45}.birthday-float{display:none}}
+
+
+/* ============================================================
+   FINAL 6/6 CELEBRATION — KOALA KEEPSAKE
+   Floating decorations stay inside the results card only.
+   ============================================================ */
+
+.keepsake-card{
+  position:relative;
+  overflow:hidden;
+  isolation:isolate;
+}
+
+.keepsake-card>.keepsake-celebration{
+  position:absolute;
+  inset:0;
+  z-index:0;
+  overflow:hidden;
+  border-radius:inherit;
+  pointer-events:none;
+  contain:layout paint;
+}
+
+.keepsake-card>.keepsake-celebration~*{
+  position:relative;
+  z-index:1;
+}
+
+.keepsake-celebration span{
+  position:absolute;
+  left:var(--x);
+  bottom:-34px;
+  display:block;
+  color:var(--heart,#df91a3);
+  font-family:Georgia,serif;
+  font-size:var(--size,18px);
+  line-height:1;
+  opacity:0;
+  filter:drop-shadow(0 1px 3px rgba(0,0,0,.14));
+  animation:keepsake-float-up var(--duration,9s) ease-in var(--delay,0s) infinite;
+}
+
+.keepsake-celebration span:nth-child(1){--x:7%;--size:21px;--heart:#df91a3;--duration:8.5s;--delay:-1s}
+.keepsake-celebration span:nth-child(2){--x:18%;--size:15px;--heart:#d6b66f;--duration:10s;--delay:-5s}
+.keepsake-celebration span:nth-child(3){--x:29%;--size:17px;--heart:#e8c98a;--duration:9.2s;--delay:-3s}
+.keepsake-celebration span:nth-child(4){--x:39%;--size:19px;--duration:10.5s;--delay:-7s}
+.keepsake-celebration span:nth-child(5){--x:49%;--size:23px;--heart:#df91a3;--duration:8.8s;--delay:-4s}
+.keepsake-celebration span:nth-child(6){--x:59%;--size:19px;--heart:#83a98e;--duration:11s;--delay:-2s}
+.keepsake-celebration span:nth-child(7){--x:69%;--size:16px;--heart:#d6b66f;--duration:9.8s;--delay:-6s}
+.keepsake-celebration span:nth-child(8){--x:79%;--size:18px;--heart:#e8c98a;--duration:10.8s;--delay:-8s}
+.keepsake-celebration span:nth-child(9){--x:89%;--size:20px;--duration:9.4s;--delay:-2.5s}
+.keepsake-celebration span:nth-child(10){--x:96%;--size:17px;--heart:#df91a3;--duration:11.5s;--delay:-6.5s}
+.keepsake-celebration span:nth-child(11){--x:34%;--size:14px;--heart:#d6b66f;--duration:10.2s;--delay:-9s}
+.keepsake-celebration span:nth-child(12){--x:74%;--size:21px;--heart:#df91a3;--duration:9.7s;--delay:-4.5s}
+
+@keyframes keepsake-float-up{
+  0%{
+    transform:translate3d(0,0,0) rotate(-18deg) scale(.72);
+    opacity:0;
+  }
+  12%{opacity:.62}
+  48%{
+    transform:translate3d(13px,-145px,0) rotate(12deg) scale(1);
+    opacity:.48;
+  }
+  82%{opacity:.3}
+  100%{
+    transform:translate3d(-9px,-330px,0) rotate(34deg) scale(.82);
+    opacity:0;
+  }
+}
+
+@media(prefers-reduced-motion:reduce){
+  .keepsake-celebration{
+    display:none!important;
+  }
+}
