@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Koala &amp; Co. · Ki-27</title>
+<link href="https://fonts.googleapis.com/css2?family=Special+Elite&family=VT323&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head><body>
+<header class="nav">
+ <a href="#play" class="logo" aria-label="Return to the Koala & Co. welcome screen"><span class="mascot">🐨</span> <span id="brandName">Koala &amp; Co.</span></a>
+ <nav id="tabs"><a href="#play">Play</a><a href="#how">How to Play</a><a href="#archive">Archive</a><a href="#faq">FAQ</a></nav>
+ <span class="ctl"><select id="th"><option value="device">Device theme</option><option value="light">Light</option><option value="dark">Dark</option></select> <button id="sn" class="ic">🔊</button></span>
+</header>
+<main>
+<section id="play" class="page"><div id="app"></div></section>
+
+<!-- ============ PAGES: edit the text freely ============ -->
+<section id="how" class="page" hidden>
+ <h1>How to Play</h1>
+ <p>A little word game, a little challenge, and a little something to keep. Play through all six rounds to uncover your daily Koala Keepsake.</p>
+ <div class="card"><h2>1 · Word Bridge</h2><p>Find one word that connects two clues.</p></div>
+ <div class="card"><h2>2 · Closest Word</h2><p>One clue. Find a word closest in meaning.</p></div>
+ <div class="card"><h2>3 · Letter Trail</h2><p>Change exactly one letter at a time. Every step must be a real word.</p></div>
+ <div class="card"><h2>4 &amp; 5 · About Us</h2><p>Answer two little multiple-choice questions.</p></div>
+ <div class="card"><h2>6 · The Scramble</h2><p>Unscramble the letters to reveal the hidden word.</p></div>
+ <div class="card"><h2>The Koala Keepsake</h2><p>Every round brings you one step closer to a little surprise. Collect all six leaves to reveal a special message waiting just for you.</p></div>
+ <div class="card"><h2>Points</h2><p>Every word connection earns you points, with up to 1,000 for a round. Wrong guesses take away 50 points, so choose your words wisely!</p>
+                                  <p>In Letter Trail, the goal is to reach the target word using the shortest valid path. The shorter your path, the better your score.</p></div>
+</section>
+<section id="archive" class="page" hidden></section>
+<section id="faq" class="page" hidden>
+ <h1>FAQ</h1>
+ <details><summary>What is Koala &amp; Co.?</summary><p>Koala & Co. is a little daily word game created just for my special person. It features a new set of puzzles every day throughout December 2026, with a few personal surprises along the way.</p></details>
+ <details><summary>Is my progress saved?</summary><p>Yes! Your scores and progress are saved automatically on your device, so you can close the game and pick up where you left off. Just keep in mind that clearing your browser data will erase your saved progress.</p></details>
+ <details><summary>Can I play past days?</summary><p>Of course! Head over to the Archive to revisit any day from December 1 up to the current date.</p></details>
+ <details><summary>How is it scored?</summary><p>Word rounds are worth up to 1,000 points. Incorrect guesses cost 50 points. Bridge answers are scored by their connection to the clue or clues.</p></details>
+ <details><summary>What are the 🐨 tokens for?</summary><p>Each completed round earns a leaf. Collect all six to reveal the day's Koala Keepsake.</p></details>
+</section>
+<section id="privacy" class="page" hidden>
+ <h1>Privacy Policy</h1>
+ <p>Koala & Co. has no accounts, no ads, no analytics and no cookies.</p>
+ <p>Your progress, scores and settings are saved in your browser. Semantic word scoring runs on your device after the free model downloads. If a word is missing from the built-in dictionary, its spelling is checked using the free dictionaryapi.dev service.</p>
+ <p>Fonts are loaded from Google Fonts. You can clear your saved data any time through your browser settings.</p>
+</section>
+<section id="contact" class="page" hidden>
+ <h1>Contact</h1>
+ <p>Found a bug or have an idea? Write to <a id="mail" href="mailto:naveenmenon.connect@gmail.com">email</a>.</p>
+</section>
+</main>
+<footer><a href="#faq">FAQ</a> · <a href="#privacy">Privacy Policy</a> · <a href="#contact">Contact</a><p id="footerCopy">So am I Koala-fied to be yours, Kiara 💗?</p></footer>
+<canvas id="cf"></canvas>
+
+<script>
+/* ================= EDIT YOUR CONTENT HERE =================
+   DAILY PUZZLES:
+   Add a date inside CONFIG.days using YYYY-MM-DD.
+   Each date in the current format contains exactly 6 rounds.
+   Round types: bridge, ladder, quiz, scramble. The two quiz rounds each contain one personal question.
+   Add `prompt: "Your custom instruction"` to any round to change its wording.
+   For bridge rounds, `a` contains exact/known scores and `related` can contain
+   additional semantically related words with their scores.
+   Valid words are checked against the bundled English word list, with a free dictionary lookup fallback. Unlisted bridge answers are scored using a browser-based semantic model. Exact curated scores in `a` and `related` take priority.
+   ============================================================ */
+// round types: bridge (1-3 clues) · ladder · quiz · scramble (uses `secret`)
+const FIN=[
+  {t:"quiz",qs:[
+    {q:"SAMPLE: Where did we first meet?",o:["Cafe","College","Online","Beach"],a:0},
+    {q:"SAMPLE: Whose idea was the first date?",o:["Mine","Yours","A friend's","Nobody's"],a:1},
+    {q:"SAMPLE: What do I always order?",o:["Coffee","Tea","Juice","Water"],a:0}
+  ]},
+  {t:"scramble",prompt:"Your last little challenge: unscramble the secret word."}
+];
+
+const CONFIG={
+  gameName:"Koala & Co.",
+  mascot:"🐨",
+  name:"Kiara",
+  intro:"so made a game 4 u :)",
+  secret:"planet",
+  final:"Replace this with your personal message for Kiara 💗",
+  email:"naveenmenon.connect@gmail.com",
+  start:"2026-12-01",
+  end:"2026-12-31",
+  chapters:{},
+  wrong:50,
+  fallbackWordScore:100,
+  partnerMascot:"🌿",
+  extraWords:["antique", "arch", "archaic", "ash", "attractive", "author", "avalanche", "bank", "beat", "bedtime", "birthdaycake", "bloom", "blossom", "bold", "bookshelf", "branch", "breakable", "breakfast", "bright", "brilliant", "brisk", "brittle", "brush", "burn", "butter", "caffeine", "cake", "calm", "canopy", "canvas", "caring", "charitable", "cheerful", "cipher", "clever", "cocoa", "code", "coffeehouse", "colour", "combination", "comfort", "commute", "compassionate", "concert", "considerate", "constellation", "corner", "cosy", "courageous", "cover", "crossing", "crumb", "dairy", "daring", "darkness", "dazzling", "delicate", "delighted", "dessert", "drink", "drizzle", "drops", "eager", "elated", "elderly", "elegant", "ember", "espresso", "fast", "fearless", "fit", "flame", "flower", "footbridge", "forest", "frail", "frank", "genius", "gentle", "genuine", "giant", "giving", "glacier", "glass", "gorgeous", "gravity", "grin", "gum", "handle", "happy", "hasty", "heated", "heroic", "historic", "hot", "huge", "hushed", "icing", "immense", "inquisitive", "intelligent", "interested", "jam", "jigsaw", "kind", "kindling", "lavish", "leaf", "leaves", "little", "lock", "lovely", "luminous", "massive", "melody", "merry", "mild", "milkshake", "miniature", "minuscule", "minute", "missing", "moon", "movement", "mug", "mural", "mute", "nap", "nectar", "night", "nightfall", "nightmare", "nosy", "novel", "old", "pages", "paintbrush", "pane", "party", "password", "peaceful", "peak", "photo", "photograph", "platform", "platforms", "pollen", "portrait", "pretty", "questioning", "quick", "quiet", "radiant", "railway", "raincoat", "raindrops", "rapid", "reading", "relaxed", "rhythm", "selfie", "selfless", "serene", "shake", "sharp", "shelf", "shelter", "shining", "shore", "sincere", "ski", "sky", "sleep", "slice", "slope", "slumber", "small", "smart", "smoke", "snapshot", "snowfall", "soft", "solve", "song", "soundless", "speedy", "stargazing", "still", "storm", "stream", "subtle", "swift", "tender", "terminal", "thoughtful", "ticket", "tidal", "tide", "toaster", "toasty", "tranquil", "tree", "truthful", "upright", "vast", "vault", "vivid", "wake", "wallpaper", "water", "wave", "weak", "wings", "wish", "witty", "frosting", "frost", "fire", "fore", "ford", "cord", "cold", "festivity", "occasion", "gathering", "sponge", "postcard", "envelope", "stamp", "post", "address", "story", "sleeve", "jacket", "upbeat", "joyful", "scar", "soar", "moor", "come", "came", "cave", "pave", "lift", "live", "flea", "fash", "cash", "sponge", "snowman", "mittens", "honey", "frosting", "birthday", "candle", "petal", "petals", "balloon", "balloons", "ribbon", "flowers", "garden", "gift"],
+  // EDIT COMMON WEBSITE WORDING HERE — no need to search through game.js.
+  texts:{
+    bridgeSubmit:"Connect the Clues",
+    bridgePlaceholder:"Your Word",
+    ladderSubmit:"Add Step",
+    ladderPlaceholder:"Next Word",
+    bridgeRound:"CONNECTION MADE",
+    quizRound:"ROUND COMPLETE",
+    linkedPrefix:"You linked them with",
+    pointsSuffix:"Points.",
+    perfectConnection:"A Perfect Connection!",
+    linksShort:"links short.",
+    strongestLink:"Our Strongest Link",
+    nextRound:"Next Round",
+    next:"Next",
+    seeResults:"See Results"
+  },
+  footerText:"So am I Koala-fied to be yours, Kiara 💗?",
+  days:{
+    "2026-12-01":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["rain", "window"],a:{"drops": 1000, "glass": 900, "pane": 850, "drizzle": 750, "storm": 500},related:{"raindrops": 950}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["ancient"],a:{"old": 1000, "antique": 950, "archaic": 900, "historic": 800, "elderly": 600}},
+      {t:"ladder",prompt:"Change one letter at a time to turn COLD into WARM.",a:"cold",b:"warm",words:"cold cord card ward warm"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Which snack belongs in a perfect movie night?",o:["Popcorn", "Nachos", "Chocolate", "Chips"],a:0}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What would make an ordinary evening feel special?",o:["A favourite meal", "A silly movie", "A long walk", "All three"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"planet"}
+    ],
+    "2026-12-02":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["camera", "smile"],a:{"photo": 1000, "selfie": 950, "portrait": 900, "snapshot": 850, "grin": 650},related:{"photograph": 900}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["swift"],a:{"fast": 1000, "rapid": 950, "quick": 900, "speedy": 850, "brisk": 750}},
+      {t:"ladder",prompt:"Change one letter at a time to turn HEAD into TAIL.",a:"head",b:"tail",words:"head heal teal tell tall tail"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Which getaway sounds the most tempting?",o:["A beach break", "A mountain stay", "A city adventure", "A quiet cabin"],a:0}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What should every road trip include?",o:["A good playlist", "Snacks", "Random detours", "All of these"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"rocket"}
+    ],
+    "2026-12-03":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["chocolate", "milk"],a:{"cocoa": 1000, "shake": 950, "dairy": 850, "drink": 800, "dessert": 750},related:{"milkshake": 950}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["fragile"],a:{"delicate": 1000, "breakable": 950, "brittle": 900, "frail": 850, "weak": 650}},
+      {t:"ladder",prompt:"Change one letter at a time to turn MIND into LIKE.",a:"mind",b:"like",words:"mind mine line lime like"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Which cosy-evening plan wins?",o:["Cooking together", "Board games", "A movie", "A late-night drive"],a:0}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What is the best kind of surprise?",o:["A handwritten note", "A favourite treat", "An unexpected visit", "Any thoughtful surprise"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"puzzle"}
+    ],
+    "2026-12-04":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["train", "station"],a:{"platform": 1000, "ticket": 900, "railway": 850, "terminal": 800, "commute": 650},related:{"platforms": 850}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["silent"],a:{"quiet": 1000, "mute": 950, "hushed": 900, "soundless": 850, "still": 750}},
+      {t:"ladder",prompt:"Change one letter at a time to turn SAND into WIND.",a:"sand",b:"wind",words:"sand sane lane land wand wind"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Which travel essential is easiest to forget?",o:["Charger", "Sunglasses", "Toothbrush", "Nothing at all"],a:0}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What belongs in a lazy Sunday?",o:["Sleeping in", "Good food", "No plans", "All three"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"basket"}
+    ],
+    "2026-12-05":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["garden", "butterfly"],a:{"flower": 1000, "nectar": 950, "bloom": 850, "wings": 800, "pollen": 750},related:{"blossom": 850}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["enormous"],a:{"huge": 1000, "giant": 950, "massive": 900, "immense": 850, "vast": 800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn FISH into DUST.",a:"fish",b:"dust",words:"fish dish disk dusk dust"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Which little thing can instantly improve a day?",o:["A favourite song", "A warm drink", "A cute message", "A surprise snack"],a:2}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"How should a free afternoon be spent?",o:["Explore somewhere new", "Stay in and relax", "Find a new café", "A bit of everything"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"orange"}
+    ],
+    "2026-12-06":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["pillow", "dream"],a:{"sleep": 1000, "nap": 950, "nightmare": 850, "bedtime": 800, "comfort": 750},related:{"slumber": 900}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["curious"],a:{"inquisitive": 1000, "interested": 900, "nosy": 850, "eager": 800, "questioning": 750}},
+      {t:"ladder",prompt:"Change one letter at a time to turn HATE into LOVE.",a:"hate",b:"love",words:"hate have cave cove love"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Which tiny tradition is worth keeping?",o:["Sharing songs", "Taking silly photos", "Trying new food", "Goodnight messages"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What is the best spontaneous plan?",o:["A drive", "A food hunt", "A new place", "Any plan together"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"candle"}
+    ],
+    "2026-12-07":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["paint", "wall"],a:{"colour": 1000, "brush": 950, "mural": 900, "canvas": 850, "wallpaper": 800},related:{"paintbrush": 900}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["brave"],a:{"courageous": 1000, "bold": 950, "fearless": 900, "daring": 850, "heroic": 800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn MATE into PATH.",a:"mate",b:"path",words:"mate math path"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Which photo would we probably take most often?",o:["Food photos", "Scenery", "Unplanned selfies", "Pictures of each other"],a:2}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What is a useful shared superpower?",o:["Making each other laugh", "Finding food", "Getting lost", "Overthinking"],a:0}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"silver"}
+    ],
+    "2026-12-08":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["key", "secret"],a:{"lock": 1000, "password": 950, "code": 900, "cipher": 850, "vault": 800},related:{"combination": 800}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["generous"],a:{"giving": 1000, "charitable": 950, "selfless": 900, "kind": 850, "lavish": 750}},
+      {t:"ladder",prompt:"Change one letter at a time to turn SING into SONG.",a:"sing",b:"song",words:"sing sang song"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"What would make a dream little celebration?",o:["A quiet dinner", "A weekend away", "A garden picnic", "A surprise party"],a:1}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What is most likely to make us laugh?",o:["Inside jokes", "Bad puns", "Funny videos", "All of these"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"marble"}
+    ],
+    "2026-12-09":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["fire", "wood"],a:{"smoke": 1000, "ash": 950, "ember": 900, "flame": 850, "kindling": 800},related:{"burn": 800}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["brilliant"],a:{"clever": 1000, "bright": 950, "smart": 900, "genius": 850, "dazzling": 800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn CATS into MATH.",a:"cats",b:"math",words:"cats mats math"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Which date sounds best after a busy week?",o:["A relaxed meal", "A long drive", "A movie night", "A quiet walk"],a:0}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What would we name a tiny pet koala?",o:["Mochi", "Bean", "Pickles", "Kiwi"],a:1}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"violet"}
+    ],
+    "2026-12-10":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["ocean", "moon"],a:{"tide": 1000, "shore": 850, "wave": 800, "night": 750, "gravity": 700},related:{"tidal": 850}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["calm"],a:{"peaceful": 1000, "serene": 950, "quiet": 900, "still": 850, "relaxed": 800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn GAME into WARD.",a:"game",b:"ward",words:"game gave cave care card ward"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"What is the ideal beach-day soundtrack?",o:["Waves", "A playlist", "Seagulls", "A little of everything"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What should a perfect day have room for?",o:["A plan", "A surprise", "A nap", "All three"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"castle"}
+    ],
+    "2026-12-11":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["bread", "toast"],a:{"butter": 1000, "jam": 950, "slice": 850, "breakfast": 800, "crumb": 750},related:{"toaster": 850}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["tiny"],a:{"small": 1000, "minute": 950, "little": 900, "miniature": 850, "minuscule": 800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn MOON into POLE.",a:"moon",b:"pole",words:"moon moor poor pool poll pole"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"What is the best breakfast-in-bed choice?",o:["Pancakes", "Toast", "Fruit", "Anything made with love"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What is the best use for a rainy afternoon?",o:["Reading", "Movies", "Baking", "All of these"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"forest"}
+    ],
+    "2026-12-12":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["music", "dance"],a:{"rhythm": 1000, "beat": 950, "song": 900, "movement": 800, "concert": 750},related:{"melody": 850}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["joyful"],a:{"happy": 1000, "cheerful": 950, "delighted": 900, "merry": 850, "elated": 800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn BAKE into LAND.",a:"bake",b:"land",words:"bake cake cane lane land"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Which song moment is the most fun?",o:["Singing loudly", "Dancing badly", "Knowing every lyric", "All of these"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What would make a long journey fly by?",o:["Good music", "Great company", "Snacks", "All three"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"pocket"}
+    ],
+    "2026-12-13":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["snow", "mountain"],a:{"avalanche": 1000, "ski": 950, "peak": 850, "slope": 800, "glacier": 750},related:{"snowfall": 850}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["rapid"],a:{"fast": 1000, "swift": 950, "quick": 900, "speedy": 850, "hasty": 800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn STAR into SPIN.",a:"star",b:"spin",words:"star scar scan span spin"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Which winter escape sounds nicest?",o:["A snowy cabin", "A warm beach", "A city break", "A mountain lodge"],a:0}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What is essential on a cold day?",o:["A warm drink", "A soft blanket", "A cosy movie", "All three"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"ribbon"}
+    ],
+    "2026-12-14":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["book", "library"],a:{"shelf": 1000, "author": 900, "reading": 850, "pages": 800, "novel": 750},related:{"bookshelf": 950}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["honest"],a:{"truthful": 1000, "sincere": 950, "genuine": 900, "upright": 850, "frank": 800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn HAND into WARM.",a:"hand",b:"warm",words:"hand hard card ward warm"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Which fictional world would be fun to visit?",o:["A magical kingdom", "A space station", "A cosy mystery town", "Any of them"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What makes a story memorable?",o:["The characters", "The twists", "The ending", "All of these"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"summer"}
+    ],
+    "2026-12-15":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["coffee", "morning"],a:{"breakfast": 1000, "caffeine": 950, "mug": 900, "wake": 850, "espresso": 800},related:{"coffeehouse": 850}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["warm"],a:{"hot": 1000, "cosy": 950, "heated": 900, "mild": 800, "toasty": 850}},
+      {t:"ladder",prompt:"Change one letter at a time to turn MILK into WALK.",a:"milk",b:"walk",words:"milk silk sill will wall walk"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"What is the best way to start a slow morning?",o:["Coffee or tea", "A favourite song", "No alarm", "All three"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"Which tiny luxury feels extra lovely?",o:["Fresh sheets", "A long shower", "A favourite snack", "All of these"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"flower"}
+    ],
+    "2026-12-16":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["rain", "umbrella"],a:{"cover": 1000, "handle": 850, "storm": 800, "shelter": 750, "canopy": 700},related:{"raincoat": 900}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["beautiful"],a:{"pretty": 1000, "lovely": 950, "gorgeous": 900, "attractive": 850, "elegant": 800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn READ into LEAF.",a:"read",b:"leaf",words:"read road load loaf leaf"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"What is the nicest sound on a rainy day?",o:["Rain on the roof", "Thunder far away", "A warm kettle", "All of these"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"Which would you keep in a tiny memory box?",o:["A photo", "A ticket stub", "A handwritten note", "All of these"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"travel"}
+    ],
+    "2026-12-17":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["puzzle", "piece"],a:{"missing": 1000, "jigsaw": 950, "solve": 900, "corner": 800, "fit": 750},related:{"jigsaw": 950}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["clever"],a:{"smart": 1000, "bright": 950, "sharp": 900, "intelligent": 850, "witty": 800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn BOOK into BEST.",a:"book",b:"best",words:"book boot bolt belt best"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"What is the most satisfying kind of puzzle moment?",o:["Finding the last piece", "Spotting a hidden pattern", "Solving it together", "All of these"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What would be the funniest team name for us?",o:["The Brainy Koalas", "Leaf It To Us", "The Word Hoppers", "All are contenders"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"kitten"}
+    ],
+    "2026-12-18":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["candle", "birthday"],a:{"cake": 1000, "flame": 950, "wish": 900, "icing": 800, "party": 750},related:{"birthdaycake": 850}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["bright"],a:{"shining": 1000, "luminous": 950, "radiant": 900, "vivid": 850, "brilliant": 800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn FIRE into LIKE.",a:"fire",b:"like",words:"fire fine line lime like"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"What should a birthday wish always include?",o:["A little magic", "A lot of laughter", "Something heartfelt", "All three"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"Which party detail matters most?",o:["The people", "The food", "The music", "The memories"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"sunset"}
+    ],
+    "2026-12-19":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["river", "bridge"],a:{"crossing": 1000, "bank": 900, "water": 850, "arch": 800, "stream": 750},related:{"footbridge": 900}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["peaceful"],a:{"calm": 1000, "serene": 950, "tranquil": 900, "quiet": 850, "still": 800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn WARM into GOOD.",a:"warm",b:"good",words:"warm worm word wood good"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Where would a peaceful little escape be?",o:["By a river", "In a garden", "On a quiet hill", "Anywhere away together"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What is the best kind of conversation?",o:["Silly and random", "Deep and thoughtful", "About absolutely nothing", "A mix of everything"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"island"}
+    ],
+    "2026-12-20":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["stars", "night"],a:{"sky": 1000, "moon": 950, "constellation": 900, "darkness": 800, "stargazing": 750},related:{"nightfall": 750}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["gentle"],a:{"soft": 1000, "mild": 950, "tender": 900, "kind": 850, "subtle": 800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn BIRD into FISH.",a:"bird",b:"fish",words:"bird bind hind hint lint list fist fish"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"What is the loveliest way to end a long day?",o:["A goodnight message", "A shared laugh", "A little catch-up", "All of these"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What would we do with a completely free day?",o:["Go exploring", "Stay cosy indoors", "Find something delicious", "Decide as we go"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"coffee"}
+    ],
+    "2026-12-21":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["koala", "eucalyptus"],a:{"leaf": 1000, "tree": 950, "gum": 900, "branch": 850, "forest": 750},related:{"leaves": 950}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["kind"],a:{"caring": 1000, "thoughtful": 950, "gentle": 900, "considerate": 850, "compassionate": 800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn SLOW into FAST.",a:"slow",b:"fast",words:"slow blow blot boot loot lost last fast"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"What makes a little daily tradition worth keeping?",o:["The memories", "The person you share it with", "The small surprise", "All of these"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What should a Koala & Co. day always end with?",o:["A little laugh", "A sweet message", "A new memory", "All of these"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"garden"}
+    ],
+    "2026-12-22":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["book","cover"],a:{"page":1000,"story":900,"sleeve":800,"jacket":750,"library":600},related:{"paperback":900}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["cheerful"],a:{"happy":1000,"joyful":950,"merry":900,"bright":850,"upbeat":800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn LOVE into HATE.",a:"love",b:"hate",words:"love lave have hate"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Which little treat sounds best today?",o:["Ice cream","Chocolate","Something homemade","All of these"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What would make a simple day memorable?",o:["A surprise note","A spontaneous plan","A shared laugh","All of these"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"planet"}
+    ],
+    "2026-12-23":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["music","dance"],a:{"rhythm":1000,"song":950,"beat":900,"party":800,"concert":750},related:{"melody":850}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["tiny"],a:{"small":1000,"miniature":950,"minute":900,"little":850,"minuscule":800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn STAR into MOON.",a:"star",b:"moon",words:"star scar soar moor moon"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Pick a perfect little outing.",o:["A cafe stop","A long drive","A bookstore visit","A walk somewhere pretty"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What should we collect more of?",o:["Photos","Inside jokes","Little adventures","All of these"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"flower"}
+    ],
+    "2026-12-24":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["letter","mail"],a:{"stamp":1000,"envelope":950,"post":900,"message":850,"address":750},related:{"postcard":900}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["beautiful"],a:{"pretty":1000,"lovely":950,"gorgeous":900,"elegant":850,"radiant":800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn HOME into AWAY.",a:"home",b:"away",words:"home come came cave wave pave pave away"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"Which cosy plan wins?",o:["A blanket and a movie","A warm drink","A late-night chat","All of these"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"What is the sweetest kind of gift?",o:["Something handmade","Something thoughtful","Something unexpected","Anything from the heart"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"ribbon"}
+    ],
+    "2026-12-25":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["snow","man"],a:{"snowman":1000,"winter":850,"cold":800,"mittens":750,"frost":700},related:{"snowfall":850}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["generous"],a:{"giving":1000,"charitable":950,"kind":900,"selfless":850,"thoughtful":800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn GIFT into LOVE.",a:"gift",b:"love",words:"gift lift live love"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"What belongs in a perfect celebration?",o:["Good food","Good music","Good company","All of these"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"Choose a little festive tradition.",o:["Decorating together","Sharing treats","Taking silly photos","All of these"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"candle"}
+    ],
+    "2026-12-26":[
+      {t:"bridge",prompt:"Find one word that connects both clues.",c:["garden","bee"],a:{"flower":1000,"honey":950,"pollen":900,"bloom":850,"nectar":800},related:{"blossom":900}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["peaceful"],a:{"calm":1000,"quiet":950,"serene":900,"tranquil":850,"still":800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn FIRE into COLD.",a:"fire",b:"cold",words:"fire fore ford cord cold"},
+      {t:"quiz",prompt:"A little question about us.",qs:[{q:"What would you add to a perfect weekend?",o:["A little trip","A slow morning","A new place to eat","A bit of everything"],a:3}]},
+      {t:"quiz",prompt:"One more thing about us.",qs:[{q:"Which tiny thing can make you smile?",o:["A kind message","A familiar song","A silly memory","All of these"],a:3}]},
+      {t:"scramble",prompt:"Unscramble the letters to reveal the hidden word.",word:"garden"}
+    ],
+    "2026-12-27":[
+      {t:"bridge",prompt:"A little birthday connection: find one word that links both clues.",c:["birthday","cake"],a:{"candle":1000,"icing":950,"party":900,"slice":850,"sponge":800},related:{"birthdaycake":1000,"frosting":950}},
+      {t:"bridge",prompt:"Find a word closest in meaning to this clue.",c:["celebration"],a:{"party":1000,"birthday":950,"festivity":900,"occasion":850,"gathering":800}},
+      {t:"ladder",prompt:"Change one letter at a time to turn WISH into CAKE.",a:"wish",b:"cake",words:"wish wash cash case cake"},
+      {t:"quiz",prompt:"A little birthday question.",qs:[{q:"What makes a birthday feel extra special?",o:["Cake and candles","Flowers and surprises","People who make you smile","All of these"],a:3}]},
+      {t:"quiz",prompt:"One more birthday question.",qs:[{q:"Make a birthday wish: what should the year bring?",o:["More adventures","More laughter","More lovely little moments","All of these"],a:3}]},
+      {t:"scramble",prompt:"Your birthday-day finale: unscramble the hidden word.",word:"flower"}
+    ],
+  },
+  keepsakes:{
+    "2026-12-01":"No matter how many words we play, you're still my favourite answer. 💗",
+    "2026-12-02":"Some of my favourite adventures are the ordinary ones with you. 🌿",
+    "2026-12-03":"You make even the smallest moments feel special. 💗",
+    "2026-12-04":"If I could pick a place, I'd pick wherever you are. 🐨",
+    "2026-12-05":"You make my world a little brighter every day. 🍃",
+    "2026-12-06":"My favourite dream is the one where we keep choosing each other. 💗",
+    "2026-12-07":"Life is more colourful with you in it. 🌷",
+    "2026-12-08":"You know the way to my heart, no map required. 🔑",
+    "2026-12-09":"Even on an ordinary day, you're my favourite part. 💗",
+    "2026-12-10":"Every little adventure is better when there's someone lovely to share it with. 🌙",
+    "2026-12-11":"You're the butter to my toast and the best part of my morning. 🍞",
+    "2026-12-12":"You make the world feel like it has its own soundtrack. 🎵",
+    "2026-12-13":"Wherever the path goes, I hope we keep exploring it together. ❄️",
+    "2026-12-14":"Some stories are worth rereading. You're my favourite one. 📖",
+    "2026-12-15":"You're my favourite part of the morning, even before the coffee. ☕",
+    "2026-12-16":"Like a little shelter from the rain, you make everything feel warmer. ☔",
+    "2026-12-17":"Life's a puzzle, and I'm glad our pieces found each other. 🧩",
+    "2026-12-18":"Here's to making more wishes and collecting more little memories. 🕯️",
+    "2026-12-19":"Wherever we cross paths, I hope they keep leading back to you. 🌊",
+    "2026-12-20":"Even the stars have a hard time outshining you. ✨",
+    "2026-12-21":"One leaf at a time, one day at a time — still my favourite person. 🐨",
+    "2026-12-22":"Some pages are better when they're part of a story we share. 📖",
+    "2026-12-23":"Here's to more music, more laughter, and more little dances through life. 🌷",
+    "2026-12-24":"If I could wrap up one feeling, it would be how lucky I am to have you. 💗",
+    "2026-12-25":"The best presents aren't things — they're the moments we keep. 🎁",
+    "2026-12-26":"May we always find something lovely growing in the little things. 🌼",
+    "2026-12-27":"A whole new year of you to celebrate. I hope it brings you every bit of happiness you deserve. Happy birthday, Kiara. 🎂💗"
+  },
+    sets:[
+    [
+      {t:"bridge",c:["rain","window"],a:{drops:1000,glass:900,pane:850}},
+      {t:"bridge",c:["ancient"],a:{old:1000,antique:950,archaic:900}},
+      {t:"ladder",a:"cold",b:"warm",words:"cold cord card ward warm"},
+      {t:"quiz",qs:[{q:"Which snack would we share?",o:["Popcorn","Nachos","Chocolate"],a:0}]},
+      {t:"quiz",qs:[{q:"Who falls asleep first?",o:["Me","You","Both"],a:2}]},
+      {t:"scramble",word:"planet"}
+    ]
+  ]};
+document.getElementById("mail").href="mailto:"+CONFIG.email;document.getElementById("mail").textContent=CONFIG.email;
+</script>
+<script src="dictionary.js"></script>
+<script src="semantic-engine.js"></script>
+<script src="game.js"></script>
+</body></html>
